@@ -1,68 +1,512 @@
-<html>
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <!-- Link the style sheet here -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About Us | Best Cars Dealership</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css">
+
+    <!-- Local project CSS -->
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f5f7fa;
+            color: #30343b;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .main-navbar {
+            background-color: darkturquoise;
+        }
+
+        .main-navbar .navbar-brand,
+        .main-navbar .nav-link {
+            color: #102a35 !important;
+        }
+
+        .main-navbar .navbar-brand {
+            font-weight: bold;
+        }
+
+        .main-navbar .nav-link {
+            padding: 12px 18px !important;
+        }
+
+        .main-navbar .nav-link.active {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .hero {
+            min-height: 350px;
+            background:
+                linear-gradient(rgba(0,0,0,.48), rgba(0,0,0,.48)),
+                url("/static/car_dealership.jpg") center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 46px;
+            font-weight: bold;
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 750px;
+            margin: 15px auto;
+            line-height: 1.7;
+        }
+
+        .about-section {
+            padding: 70px 0;
+        }
+
+        .about-image {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .about-text {
+            line-height: 1.9;
+            font-size: 16px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-weight: bold;
+            color: #173c48;
+            margin-bottom: 20px;
+        }
+
+        .values-section {
+            padding: 55px 0 70px;
+        }
+
+        .value-card {
+            background: white;
+            padding: 30px 22px;
+            border-radius: 12px;
+            height: 100%;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(0,0,0,.07);
+            transition: transform .2s ease;
+        }
+
+        .value-card:hover,
+        .team-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .value-icon {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .team-section {
+            background: #eaf6f7;
+            padding: 70px 0;
+        }
+
+        .team-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            height: 100%;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(0,0,0,.08);
+            transition: transform .2s ease;
+        }
+
+        .team-image {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #d6f4f2;
+            margin-bottom: 20px;
+        }
+
+        .team-card h5 {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .team-role {
+            color: #008b91;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .team-description {
+            line-height: 1.7;
+            min-height: 100px;
+        }
+
+        .team-email {
+            display: block;
+            color: #007d83;
+            text-decoration: none;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .team-email:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            background: #173c48;
+            color: white;
+            padding: 30px 15px;
+            text-align: center;
+        }
+
+        .footer p {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 34px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .about-section,
+            .team-section,
+            .values-section {
+                padding: 40px 0;
+            }
+
+            .about-image {
+                height: 250px;
+            }
+        }
+    </style>
 </head>
-<div>
-  <nav class="navbar navbar-expand-lg navbar-light" style="background-color:darkturquoise; height: 1in;">
-    <div class="container-fluid">
-      <h2 style="padding-right: 5%;">Dealerships</h2>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarText">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" aria-current="page" href="/">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" style="font-size: larger;" href="/about">About Us</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" href="/contact">Contact Us</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-  
-    <div class="card" style="width: 80%;margin: auto; margin-top:5%;">
-      <div class="banner" name="about-header">
-      <!-- Insert header information here -->
-      </div>
-      <div style="display: flex;flex-direction: row; margin:auto">
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person1</p>
-          <p>Person1 Title</p>
-          <p class="card-text">Some text that explains the person1 in about 2 short sentences</p>
-          <p>person1@example.com</p>
-        </div>
-      </div>
 
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person2</p>
-          <p>Person2 Title</p>
-          <p class="card-text">Some text that explains the person2 in about 2 short sentences</p>
-          <p>person2@example.com</p>
-        </div>
-      </div>
+<body>
 
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person3</p>
-          <p>Person3 Title</p>
-          <p class="card-text">Some text that explains the person3 in about 2 short sentences</p>
-          <p>person3@example.com</p>
-        </div>
-      </div>
-    </div>
-    </div>
-    </div>
-    
-</div>
+<!-- NAVIGATION BAR -->
+<nav class="navbar navbar-expand-lg navbar-light main-navbar">
+    <div class="container">
 
+        <a class="navbar-brand" href="/">Best Cars</a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavigation"
+                aria-controls="mainNavigation"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavigation">
+
+            <ul class="navbar-nav ms-auto">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active"
+                       href="/about"
+                       aria-current="page">About Us</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/contact">Contact Us</a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="container">
+
+        <h1>About Best Cars</h1>
+
+        <p>
+            Bringing customers and trusted car dealerships together.
+            Discover quality vehicles, reliable dealerships, and
+            a better automotive shopping experience.
+        </p>
+
+    </div>
+</section>
+
+<!-- COMPANY INTRODUCTION -->
+<section class="about-section">
+    <div class="container">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+
+                <img src="/static/cars.jpeg"
+                     alt="Vehicles available at Best Cars dealerships"
+                     class="about-image">
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <h2 class="mb-4">Who We Are</h2>
+
+                <p class="about-text">
+                    Best Cars is a national dealership platform
+                    designed to connect customers with automobile
+                    dealerships across the United States.
+                </p>
+
+                <p class="about-text">
+                    We understand that purchasing a vehicle is an
+                    important decision. Customers need reliable
+                    information, transparent dealership reviews,
+                    and confidence in the businesses they choose.
+                </p>
+
+                <p class="about-text">
+                    Our website allows visitors to discover
+                    dealerships by state, explore customer
+                    experiences, review dealership information,
+                    and share their own feedback.
+                </p>
+
+                <p class="about-text">
+                    Our goal is to make dealership information
+                    accessible and help customers make more
+                    informed automotive decisions.
+                </p>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MISSION AND VALUES -->
+<section class="values-section">
+    <div class="container">
+
+        <h2 class="section-title">Our Mission and Values</h2>
+
+        <p class="text-center mb-5">
+            We are committed to making the car-buying experience
+            more transparent, accessible, and customer-focused.
+        </p>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="value-card">
+
+                    <div class="value-icon">🎯</div>
+
+                    <h4>Our Mission</h4>
+
+                    <p>
+                        To provide a central platform where
+                        customers can discover dealerships
+                        and make informed automotive decisions.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="value-card">
+
+                    <div class="value-icon">🤝</div>
+
+                    <h4>Transparency</h4>
+
+                    <p>
+                        We encourage honest customer feedback
+                        and accessible dealership reviews to
+                        build trust between customers and businesses.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="value-card">
+
+                    <div class="value-icon">⭐</div>
+
+                    <h4>Customer First</h4>
+
+                    <p>
+                        We focus on improving customer experiences
+                        by making dealership information easy
+                        to find and understand.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- TEAM SECTION -->
+<section class="team-section">
+    <div class="container">
+
+        <h2 class="section-title">Meet Our Team</h2>
+
+        <p class="text-center mb-5">
+            Our team works together to deliver a reliable
+            dealership discovery and review experience.
+        </p>
+
+        <div class="row g-4">
+
+            <!-- TEAM MEMBER 1 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="team-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=85"
+                        alt="Professional portrait representing Alex Morgan"
+                        class="team-image"
+                        loading="lazy">
+
+                    <h5>Alex Morgan</h5>
+
+                    <p class="team-role">
+                        General Manager
+                    </p>
+
+                    <p class="team-description">
+                        Oversees company operations and leads
+                        business strategies focused on improving
+                        dealership services and customer satisfaction.
+                    </p>
+
+                    <a class="team-email"
+                       href="mailto:alex.morgan@bestcars.example">
+                        alex.morgan@bestcars.example
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- TEAM MEMBER 2 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="team-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=85"
+                        alt="Professional portrait representing Jordan Lee"
+                        class="team-image"
+                        loading="lazy">
+
+                    <h5>Jordan Lee</h5>
+
+                    <p class="team-role">
+                        Customer Experience Manager
+                    </p>
+
+                    <p class="team-description">
+                        Manages customer feedback, dealership
+                        reviews, and initiatives designed to
+                        improve the overall customer experience.
+                    </p>
+
+                    <a class="team-email"
+                       href="mailto:jordan.lee@bestcars.example">
+                        jordan.lee@bestcars.example
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- TEAM MEMBER 3 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="team-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=85"
+                        alt="Professional portrait representing Taylor Brooks"
+                        class="team-image"
+                        loading="lazy">
+
+                    <h5>Taylor Brooks</h5>
+
+                    <p class="team-role">
+                        Sales Operations Manager
+                    </p>
+
+                    <p class="team-description">
+                        Coordinates dealership operations and
+                        supports the development of customer-focused
+                        automotive services and solutions.
+                    </p>
+
+                    <a class="team-email"
+                       href="mailto:taylor.brooks@bestcars.example">
+                        taylor.brooks@bestcars.example
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <div class="container">
+
+        <h5>Best Cars Dealership</h5>
+
+        <p>
+            Connecting customers with trusted dealerships
+            across the United States.
+        </p>
+
+        <p>
+            <a href="/" class="text-white">Home</a> |
+            <a href="/about" class="text-white">About Us</a> |
+            <a href="/contact" class="text-white">Contact Us</a>
+        </p>
+
+        <p class="mt-3 mb-0">
+            &copy; 2026 Best Cars. All rights reserved.
+        </p>
+
+    </div>
+</footer>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
 </html>
