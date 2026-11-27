@@ -1,64 +1,305 @@
-<html>
+
+<!DOCTYPE html>
+<html lang="en">
+
 <head>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="static/style.css">
-  <link rel="stylesheet" href="static/bootstrap.min.css">
-<script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-const logout = async (e) => {
-//Include the code for logout here.
-};
+    <title>Best Cars Dealership</title>
 
-let checkSession = ()=>{
-  let curr_user = sessionStorage.getItem("username");
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 
-  if (curr_user && curr_user !== "") {
-    document.getElementById("loginlogout").innerHTML = 
-    '<span class="homepage_links">' + curr_user +'</span>' +
-    '<a class="homepage_links" onclick="logout()" href="/">Logout</a>'
-  } else {
-    document.getElementById("loginlogout").innerHTML = 
-    '<a class="homepage_links" href="/login">Login</a>'+
-    '<a class="homepage_links"  href="/register">Register</a>'
-  }
- }
-</script>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background-color: #00c5c9;
+            padding: 12px 20px;
+        }
+
+        .navbar h2 {
+            color: #102d35;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .navbar-toggler {
+            border: 2px solid #123d45;
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: none;
+        }
+
+        .navbar-nav .nav-link {
+            color: #123d45 !important;
+            font-size: 16px;
+            padding: 10px 15px !important;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: white !important;
+        }
+
+        .homepage_links {
+            color: #123d45;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 8px;
+            display: inline-block;
+        }
+
+        .homepage_links:hover {
+            color: white;
+        }
+
+        .homepage-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 15px;
+        }
+
+        .dealership-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .dealership-card img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+        }
+
+        .dealership-card h5 {
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .dealership-button {
+            display: inline-block;
+            background: #00c5c9;
+            color: #102d35;
+            padding: 12px 22px;
+            margin: 5px 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .dealership-button:hover {
+            background: #00aeb4;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .homepage-container {
+                padding: 30px 15px;
+            }
+
+            .dealership-card {
+                max-width: 100%;
+            }
+        }
+    </style>
+
+    <script>
+        // Log out the current user
+        async function logout(event) {
+            if (event) {
+                event.preventDefault();
+            }
+
+            try {
+                const response = await fetch(
+                    window.location.origin + "/djangoapp/logout",
+                    {
+                        method: "GET",
+                        credentials: "same-origin"
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok && data) {
+                    const username =
+                        sessionStorage.getItem("username") || "user";
+
+                    sessionStorage.removeItem("username");
+
+                    alert("Logging out " + username + "...");
+
+                    window.location.href = "/";
+                } else {
+                    alert("The user could not be logged out.");
+                }
+
+            } catch (error) {
+                console.error("Logout error:", error);
+                alert("Unable to contact the server.");
+            }
+        }
+
+
+        // Display the correct authentication links
+        function checkSession() {
+            const username = sessionStorage.getItem("username");
+            const loginLogout =
+                document.getElementById("loginlogout");
+
+            if (!loginLogout) {
+                return;
+            }
+
+            loginLogout.replaceChildren();
+
+            if (username) {
+                const userSpan = document.createElement("span");
+
+                userSpan.className = "homepage_links";
+                userSpan.textContent = "Welcome, " + username;
+
+                const logoutLink = document.createElement("a");
+
+                logoutLink.className = "homepage_links";
+                logoutLink.href = "#";
+                logoutLink.textContent = "Logout";
+
+                logoutLink.addEventListener("click", logout);
+
+                loginLogout.appendChild(userSpan);
+                loginLogout.appendChild(logoutLink);
+
+            } else {
+                const loginLink = document.createElement("a");
+
+                loginLink.className = "homepage_links";
+                loginLink.href = "/login/";
+                loginLink.textContent = "Login";
+
+                const registerLink = document.createElement("a");
+
+                registerLink.className = "homepage_links";
+                registerLink.href = "/register/";
+                registerLink.textContent = "Register";
+
+                loginLogout.appendChild(loginLink);
+                loginLogout.appendChild(registerLink);
+            }
+        }
+    </script>
+
 </head>
+
 <body onload="checkSession()">
-<nav class="navbar navbar-expand-lg navbar-light" style="background-color:darkturquoise; height: 1in;">
-  <div class="container-fluid">
-    <h2 style="padding-right: 5%;">Dealerships</h2>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarText">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link active" style="font-size: larger;" aria-current="page" href="#">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" style="font-size: larger;" href="/about">About Us</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" style="font-size: larger;" href="/contact">Contact Us</a>
-        </li>
-      </ul>
-      <span class="navbar-text">
-        <div class="loginlink" id="loginlogout">
+
+    <!-- Navigation bar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+
+        <div class="container-fluid">
+
+            <h2>Dealerships</h2>
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarText"
+                aria-controls="navbarText"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div
+                class="collapse navbar-collapse"
+                id="navbarText">
+
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about">
+                            About Us
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/contact">
+                            Contact Us
+                        </a>
+                    </li>
+
+                </ul>
+
+                <!-- Login, Register and Logout -->
+                <span class="navbar-text">
+                    <div id="loginlogout"></div>
+                </span>
+
+            </div>
+
         </div>
-        </span>
-    </div>
-  </div>
-</nav>
-<div style="display: flex;flex-direction: column;">
-<div class="card" style="width: 50%;margin-top: 50px;align-self: center;">
-  <img src="static/car_dealership.jpg" class="card-img-top" alt="...">
-  <div class="banner">
-    <h5>Welcome to our Dealerships!</h5>
-    <a href="/dealers" class="btn" style="background-color: aqua;margin:10px">View Dealerships</a>
-  </div>
-</div>
-</div>
+
+    </nav>
+
+
+    <!-- Homepage content -->
+    <main class="homepage-container">
+
+        <div class="dealership-card">
+
+            <img
+                src="/static/car_dealership.jpg"
+                alt="Best Cars Dealership"
+            >
+
+            <h5>Welcome to our Dealerships!</h5>
+
+            <p>
+                Discover trusted dealerships and find
+                your next vehicle with Best Cars.
+            </p>
+
+            <a
+                href="/dealers"
+                class="dealership-button">
+                View Dealerships
+            </a>
+
+        </div>
+
+    </main>
+
 </body>
+
 </html>

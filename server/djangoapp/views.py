@@ -1,65 +1,141 @@
-# Uncomment the required imports before adding the code
 
-# from django.shortcuts import render
-# from django.http import HttpResponseRedirect, HttpResponse
-# from django.contrib.auth.models import User
-# from django.shortcuts import get_object_or_404, render, redirect
-# from django.contrib.auth import logout
-# from django.contrib import messages
-# from datetime import datetime
+import json
+import logging
 
 from django.http import JsonResponse
-from django.contrib.auth import login, authenticate
-import logging
-import json
+from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
-# from .populate import initiate
 
 
-# Get an instance of a logger
+# Logger
 logger = logging.getLogger(__name__)
 
 
-# Create your views here.
+# --------------------------------------------------
+# LOGIN VIEW
+# --------------------------------------------------
 
-# Create a `login_request` view to handle sign in request
 @csrf_exempt
 def login_user(request):
-    # Get username and password from request.POST dictionary
-    data = json.loads(request.body)
-    username = data['userName']
-    password = data['password']
-    # Try to check if provide credential can be authenticated
-    user = authenticate(username=username, password=password)
-    data = {"userName": username}
-    if user is not None:
-        # If user is valid, call login method to login current user
-        login(request, user)
-        data = {"userName": username, "status": "Authenticated"}
-    return JsonResponse(data)
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
 
-# Create a `logout_request` view to handle sign out request
-# def logout_request(request):
-# ...
+    try:
+        data = json.loads(request.body)
 
-# Create a `registration` view to handle sign up request
-# @csrf_exempt
-# def registration(request):
-# ...
+        username = data.get("userName", "").strip()
+        password = data.get("password", "")
 
-# # Update the `get_dealerships` view to render the index page with
-# a list of dealerships
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+            login(request, user)
+            return JsonResponse({
+                "userName": username,
+                "status": "Authenticated"
+            })
+
+        return JsonResponse({
+            "userName": "",
+            "status": False,
+            "error": "Invalid username or password"
+        }, status=401)
+
+    except (json.JSONDecodeError, TypeError, AttributeError):
+        return JsonResponse({"error": "Invalid request data"}, status=400)
+
+
+# --------------------------------------------------
+# LOGOUT VIEW
+# --------------------------------------------------
+
+@csrf_exempt
+def logout_request(request):
+    logout(request)
+
+    return JsonResponse({
+        "userName": ""
+    })
+
+
+# --------------------------------------------------
+# REGISTRATION VIEW
+# --------------------------------------------------
+
+@csrf_exempt
+def registration(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+
+    try:
+        data = json.loads(request.body)
+
+        username = data.get("userName", "").strip()
+        password = data.get("password", "")
+        first_name = data.get("firstName", "").strip()
+        last_name = data.get("lastName", "").strip()
+        email = data.get("email", "").strip()
+
+        if not username or not password:
+            return JsonResponse({
+                "error": "Username and password are required"
+            }, status=400)
+
+        if User.objects.filter(username=username).exists():
+            return JsonResponse({
+                "error": "Already Registered"
+            })
+
+        user = User.objects.create_user(
+            username=username,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+            email=email
+        )
+
+        authenticated_user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if authenticated_user is not None:
+            login(request, authenticated_user)
+
+            return JsonResponse({
+                "userName": user.username,
+                "status": True
+            })
+
+        return JsonResponse({
+            "error": "Authentication failed"
+        }, status=400)
+
+    except (json.JSONDecodeError, TypeError, AttributeError):
+        return JsonResponse({
+            "error": "Invalid registration data"
+        }, status=400)
+
+
+# --------------------------------------------------
+# DEALERSHIP VIEWS
+# These will be implemented in the later capstone labs.
+# --------------------------------------------------
+
 # def get_dealerships(request):
-# ...
+#     pass
 
-# Create a `get_dealer_reviews` view to render the reviews of a dealer
-# def get_dealer_reviews(request,dealer_id):
-# ...
+# def get_dealer_reviews(request, dealer_id):
+#     pass
 
-# Create a `get_dealer_details` view to render the dealer details
 # def get_dealer_details(request, dealer_id):
-# ...
+#     pass
 
-# Create a `add_review` view to submit a review
 # def add_review(request):
-# ...
+#     pass
