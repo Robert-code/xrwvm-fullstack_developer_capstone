@@ -1,93 +1,132 @@
-import React, { useState,useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import "./Dealers.css";
 import "../assets/style.css";
-import positive_icon from "../assets/positive.png"
-import neutral_icon from "../assets/neutral.png"
-import negative_icon from "../assets/negative.png"
-import review_icon from "../assets/reviewbutton.png"
-import Header from '../Header/Header';
+import positive_icon from "../assets/positive.png";
+import neutral_icon from "../assets/neutral.png";
+import negative_icon from "../assets/negative.png";
+import Header from "../Header/Header";
 
 const Dealer = () => {
-
-
-  const [dealer, setDealer] = useState({});
+  const { id } = useParams();
+  const [dealer, setDealer] = useState(null);
   const [reviews, setReviews] = useState([]);
-  const [unreviewed, setUnreviewed] = useState(false);
-  const [postReview, setPostReview] = useState(<></>)
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  let curr_url = window.location.href;
-  let root_url = curr_url.substring(0,curr_url.indexOf("dealer"));
-  let params = useParams();
-  let id =params.id;
-  let dealer_url = root_url+`djangoapp/dealer/${id}`;
-  let reviews_url = root_url+`djangoapp/reviews/dealer/${id}`;
-  let post_review = root_url+`postreview/${id}`;
-  
-  const get_dealer = async ()=>{
-    const res = await fetch(dealer_url, {
-      method: "GET"
-    });
-    const retobj = await res.json();
-    
-    if(retobj.status === 200) {
-      let dealerobjs = Array.from(retobj.dealer)
-      setDealer(dealerobjs[0])
-    }
-  }
-
-  const get_reviews = async ()=>{
-    const res = await fetch(reviews_url, {
-      method: "GET"
-    });
-    const retobj = await res.json();
-    
-    if(retobj.status === 200) {
-      if(retobj.reviews.length > 0){
-        setReviews(retobj.reviews)
-      } else {
-        setUnreviewed(true);
-      }
-    }
-  }
-
-  const senti_icon = (sentiment)=>{
-    let icon = sentiment === "positive"?positive_icon:sentiment==="negative"?negative_icon:neutral_icon;
-    return icon;
-  }
+  const isLoggedIn = Boolean(sessionStorage.getItem("username"));
 
   useEffect(() => {
-    get_dealer();
-    get_reviews();
-    if(sessionStorage.getItem("username")) {
-      setPostReview(<a href={post_review}><img src={review_icon} style={{width:'10%',marginLeft:'10px',marginTop:'10px'}} alt='Post Review'/></a>)
+    let active = true;
 
-      
-    }
-  },[]);  
+    const loadDealerPage = async () => {
+      setLoading(true);
+      setError("");
 
+      try {
+        const [dealerResponse, reviewsResponse] = await Promise.all([
+          fetch(`/djangoapp/dealer/${id}`),
+          fetch(`/djangoapp/reviews/dealer/${id}`)
+        ]);
 
-return(
-  <div style={{margin:"20px"}}>
-      <Header/>
-      <div style={{marginTop:"10px"}}>
-      <h1 style={{color:"grey"}}>{dealer.full_name}{postReview}</h1>
-      <h4  style={{color:"grey"}}>{dealer['city']},{dealer['address']}, Zip - {dealer['zip']}, {dealer['state']} </h4>
-      </div>
-      <div class="reviews_panel">
-      {reviews.length === 0 && unreviewed === false ? (
-        <text>Loading Reviews....</text>
-      ):  unreviewed === true? <div>No reviews yet! </div> :
-      reviews.map(review => (
-        <div className='review_panel'>
-          <img src={senti_icon(review.sentiment)} className="emotion_icon" alt='Sentiment'/>
-          <div className='review'>{review.review}</div>
-          <div className="reviewer">{review.name} {review.car_make} {review.car_model} {review.car_year}</div>
-        </div>
-      ))}
-    </div>  
-  </div>
-)
-}
+        if (!dealerResponse.ok || !reviewsResponse.ok) {
+          throw new Error("Could not load dealer information.");
+        }
 
-export default Dealer
+        const dealerData = await dealerResponse.json();
+        const reviewsData = await reviewsResponse.json();
+
+        if (!Array.isArray(dealerData) || !Array.isArray(reviewsData)) {
+          throw new Error("The server returned an unexpected response.");
+        }
+
+        if (active) {
+          setDealer(dealerData[0] || null);
+          setReviews(reviewsData);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || "Unable to load this dealership.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDealerPage();
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  const sentimentIcon = (sentiment) => {
+    if (sentiment === "positive") return positive_icon;
+    if (sentiment === "negative") return negative_icon;
+    return neutral_icon;
+  };
+
+  return (
+    <div>
+      <Header />
+      <main className="container my-4">
+        {loading && <p>Loading dealership...</p>}
+        {error && <p role="alert" className="text-danger">{error}</p>}
+
+        {!loading && !error && !dealer && (
+          <p>Dealership not found.</p>
+        )}
+
+        {!loading && !error && dealer && (
+          <>
+            <div className="mb-4">
+              <h1>{dealer.full_name}</h1>
+              <p>
+                {dealer.city}, {dealer.address}, ZIP {dealer.zip},{" "}
+                {dealer.state}
+              </p>
+              {isLoggedIn && (
+                <a
+                  className="btn btn-primary"
+                  href={`/postreview/${id}`}
+                >
+                  Post a Review
+                </a>
+              )}
+            </div>
+
+            <h3>Customer Reviews</h3>
+
+            {reviews.length === 0 ? (
+              <p>No reviews yet for this dealership.</p>
+            ) : (
+              <div className="reviews_panel">
+                {reviews.map((review) => (
+                  <article
+                    className="review_panel"
+                    key={review._id || review.id}
+                  >
+                    <img
+                      src={sentimentIcon(review.sentiment)}
+                      className="emotion_icon"
+                      alt={`${review.sentiment || "neutral"} sentiment`}
+                    />
+                    <div className="review">{review.review}</div>
+                    <div className="reviewer">
+                      {review.name} · {review.car_make} {review.car_model}{" "}
+                      {review.car_year}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default Dealer;
