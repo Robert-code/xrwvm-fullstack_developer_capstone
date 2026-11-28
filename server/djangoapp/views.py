@@ -139,3 +139,97 @@ def registration(request):
 
 # def add_review(request):
 #     pass
+
+# --------------------------------------------------
+# NODE.JS API CONNECTION
+# --------------------------------------------------
+
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+
+NODE_API_URL = "http://127.0.0.1:3030"
+
+
+def _node_api(path, method="GET", payload=None):
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+
+    req = Request(
+        NODE_API_URL + path,
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method=method
+    )
+
+    try:
+        with urlopen(req, timeout=15) as response:
+            result = json.loads(response.read().decode("utf-8"))
+            return JsonResponse(
+                result,
+                safe=not isinstance(result, list),
+                status=response.status
+            )
+
+    except HTTPError as error:
+        try:
+            result = json.loads(error.read().decode("utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            result = {"error": "Node.js API request failed"}
+
+        return JsonResponse(
+            result,
+            safe=not isinstance(result, list),
+            status=error.code
+        )
+
+    except URLError as error:
+        return JsonResponse({
+            "error": "Could not connect to Node.js API",
+            "details": str(error.reason)
+        }, status=502)
+
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({
+            "error": "Invalid response from Node.js API"
+        }, status=502)
+
+
+# --------------------------------------------------
+# DEALERSHIP VIEWS
+# --------------------------------------------------
+
+def get_dealerships(request, state=None):
+    if request.method != "GET":
+        return JsonResponse({"error": "GET method required"}, status=405)
+
+    if state:
+        return _node_api("/fetchDealers/" + quote(state))
+
+    return _node_api("/fetchDealers")
+
+
+def get_dealer_details(request, dealer_id):
+    if request.method != "GET":
+        return JsonResponse({"error": "GET method required"}, status=405)
+
+    return _node_api(f"/fetchDealer/{dealer_id}")
+
+
+def get_dealer_reviews(request, dealer_id):
+    if request.method != "GET":
+        return JsonResponse({"error": "GET method required"}, status=405)
+
+    return _node_api(f"/fetchReviews/dealer/{dealer_id}")
+
+
+@csrf_exempt
+def add_review(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, TypeError):
+        return JsonResponse({"error": "Invalid JSON data"}, status=400)
+
+    return _node_api("/insert_review", method="POST", payload=data)
