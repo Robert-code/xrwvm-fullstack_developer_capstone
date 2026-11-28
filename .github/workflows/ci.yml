@@ -1,0 +1,67 @@
+name: Full Stack Capstone CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-validation:
+    name: Validate Django and Node.js
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate Python syntax
+        run: python -m compileall -q server/djangoapp server/djangoproj
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install Node API dependencies
+        working-directory: server/database
+        run: npm install --no-audit --no-fund
+
+      - name: Validate Node.js syntax
+        working-directory: server/database
+        run: |
+          node --check app.js
+          node --check review.js
+          node --check dealership.js
+
+  frontend-build:
+    name: Build React frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install frontend dependencies
+        working-directory: server/frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Build React application
+        working-directory: server/frontend
+        run: npm run build
+        env:
+          CI: "false"
