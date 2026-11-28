@@ -233,3 +233,17 @@ def add_review(request):
         return JsonResponse({"error": "Invalid JSON data"}, status=400)
 
     return _node_api("/insert_review", method="POST", payload=data)
+
+
+def get_cars(request):
+    from .models import CarModel
+
+    if request.method != "GET":
+        return JsonResponse({"error": "GET method required"}, status=405)
+
+    models = CarModel.objects.select_related("car_make").all()
+    results = [
+        {"CarModel": item.name, "CarMake": item.car_make.name}
+        for item in models
+    ]
+    return JsonResponse({"CarModels": results})
