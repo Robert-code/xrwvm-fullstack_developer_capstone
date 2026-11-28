@@ -232,6 +232,47 @@ def add_review(request):
     except (json.JSONDecodeError, TypeError):
         return JsonResponse({"error": "Invalid JSON data"}, status=400)
 
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "JSON object required"}, status=400)
+
+    review_text = data.get("review")
+    if not isinstance(review_text, str) or not review_text.strip():
+        return JsonResponse({"error": "Review text is required"}, status=400)
+
+    # Analyze the review using the Flask sentiment service
+    sentiment_url = (
+        "http://127.0.0.1:5000/analyze/"
+        + quote(review_text, safe="")
+    )
+
+    try:
+        sentiment_request = Request(
+            sentiment_url,
+            headers={"Accept": "application/json"},
+            method="GET"
+        )
+
+        with urlopen(sentiment_request, timeout=10) as response:
+            sentiment_result = json.loads(
+                response.read().decode("utf-8")
+            )
+
+        sentiment = sentiment_result.get("sentiment")
+        if sentiment not in ("positive", "negative", "neutral"):
+            return JsonResponse(
+                {"error": "Invalid sentiment response"},
+                status=502
+            )
+
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as error:
+        logger.exception("Sentiment analyzer request failed")
+        return JsonResponse({
+            "error": "Sentiment analyzer unavailable",
+            "details": str(error)
+        }, status=502)
+
+    # Send the review and its sentiment to the Node.js API
+    data["sentiment"] = sentiment
     return _node_api("/insert_review", method="POST", payload=data)
 
 
@@ -247,3 +288,4 @@ def get_cars(request):
         for item in models
     ]
     return JsonResponse({"CarModels": results})
+
