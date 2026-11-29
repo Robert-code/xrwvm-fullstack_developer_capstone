@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dealership
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dealership
+  template:
+    metadata:
+      labels:
+        app: dealership
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 27017
+          volumeMounts:
+            - name: mongo-data
+              mountPath: /data/db
+
+        - name: node-api
+          image: us.icr.io/YOUR_NAMESPACE/nodeapp:latest
+          imagePullPolicy: Always
+          env:
+            - name: MONGODB_URL
+              value: "mongodb://127.0.0.1:27017/"
+          ports:
+            - containerPort: 3030
+
+        - name: sentiment-analyzer
+          image: us.icr.io/YOUR_NAMESPACE/sentiment-analyzer:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+
+        - name: django
+          image: us.icr.io/YOUR_NAMESPACE/dealership:latest
+          imagePullPolicy: Always
+          env:
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: django-secrets
+                  key: DJANGO_SECRET_KEY
+            - name: DJANGO_DEBUG
+              value: "False"
+            - name: DJANGO_ALLOWED_HOSTS
+              value: "your-domain.example.com"
+            - name: NODE_API_URL
+              value: "http://127.0.0.1:3030"
+            - name: SENTIMENT_API_URL
+              value: "http://127.0.0.1:5000"
+            - name: DJANGO_CSRF_TRUSTED_ORIGINS
+              value: "https://your-domain.example.com"
+          ports:
+            - containerPort: 8000
+
+      volumes:
+        - name: mongo-data
+          emptyDir: {}

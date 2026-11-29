@@ -1,5 +1,6 @@
 
 import json
+import os
 import logging
 
 from django.http import JsonResponse
@@ -148,7 +149,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 
-NODE_API_URL = "http://127.0.0.1:3030"
+NODE_API_URL = os.getenv("NODE_API_URL", "http://127.0.0.1:3030")
 
 
 def _node_api(path, method="GET", payload=None):
@@ -240,8 +241,13 @@ def add_review(request):
         return JsonResponse({"error": "Review text is required"}, status=400)
 
     # Analyze the review using the Flask sentiment service
+    sentiment_base_url = os.getenv(
+        "SENTIMENT_API_URL",
+        "http://127.0.0.1:5000"
+    )
     sentiment_url = (
-        "http://127.0.0.1:5000/analyze/"
+        sentiment_base_url.rstrip("/")
+        + "/analyze/"
         + quote(review_text, safe="")
     )
 

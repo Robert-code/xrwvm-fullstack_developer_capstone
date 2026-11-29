@@ -131,3 +131,4 @@ node_modules/
 
 # Django collectstatic output
 /server/static/
+/server/deploymentURL

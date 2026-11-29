@@ -1,0 +1,13 @@
+.git
+.gitignore
+djangoenv/
+**/__pycache__/
+**/*.pyc
+frontend/node_modules/
+database/node_modules/
+.env
+**/.env
+db.sqlite3
+**/db.sqlite3
+/static/
+deploymentURL
